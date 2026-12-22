@@ -118,10 +118,11 @@ mark.n{font-weight:400}.sh{margin-top:1.17em!important;padding-top:0!important;b
 @media(max-width:760px){#pg{padding:28px 20px 80px;margin:0 auto}aside{position:absolute;z-index:10;top:0;bottom:0;left:0;transform:translateX(-102%);transition:transform .2s}.so aside{transform:none}.tt{max-width:22vw}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{body{background:#fff!important;overflow:visible;height:auto}body::after,.top,aside,.sb,#pop,#md,#fx{display:none!important}#app,.main,#ct{display:block!important;height:auto!important;overflow:visible!important}#pg{background:#fff!important;color:#000!important;box-shadow:none!important;width:100%!important;padding:0!important}}
+.b.tr-on{outline:2px solid var(--ac);outline-offset:3px;border-radius:4px}
 </style></head><body>
 <div id="app"></div>
 <noscript><main style="max-width:720px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.6"><h1>Scriptorium — Free Online Screenwriting Software</h1><p>Scriptorium is a free script writing app for screenwriters and storytellers. Write screenplays with proper formatting — scene headings, action, character, dialogue, parentheticals and transitions — or write prose stories and chapters.</p><h2>Features</h2><ul><li>Storyboard panels, outline and grid views</li><li>Character profiles and a visual relationship map</li><li>Export to Fountain, plain text, or PDF/print in screenplay paper format</li><li>Focus mode, themes, word goals and writing stats</li><li>Works offline as an installable PWA — no sign-up, your scripts stay on your device</li></ul><p>Please enable JavaScript to use the editor.</p></main></noscript><div id="md"></div><div id="fmt" onmousedown="event.preventDefault()"><button onclick="fc('bold')"><b>B</b></button><button onclick="fc('italic')"><i>I</i></button><button onclick="fc('underline')"><u>U</u></button><button onclick="fc('strikeThrough')"><s>S</s></button><button aria-label="Align left" onclick="al('left')"><svg width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 2h14M1 6h9 M1 10h14M1 13h9"/></svg></button><button aria-label="Align center" onclick="al('center')"><svg width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 2h14M3.5 6h9 M1 10h14M3.5 13h9"/></svg></button><button aria-label="Align right" onclick="al('right')"><svg width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 2h14M6 6h9 M1 10h14M6 13h9"/></svg></button><button onclick="$('#fmt').classList.toggle('co')">Color</button><button onclick="fc('removeFormat')">Clear</button><div class="cp"></div></div><button id="fx" onclick="foc()">Exit focus</button>
-<input type="file" id="im" accept="image/*" hidden><input type="file" id="rs" accept=".json" hidden>
+<input type="file" id="im" accept="image/*" hidden><input type="file" id="rs" accept=".json" hidden><input type="file" id="fi" accept=".fountain,.txt,text/plain" hidden>
 <script>
 const $=s=>document.querySelector(s),LS='scriptorium.v1',esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let D={stories:[]};try{D=JSON.parse(localStorage[LS])||D}catch(e){}
@@ -142,7 +143,7 @@ const cr=(a,b)=>{let x=L(a),y=L(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)
 function th(s=S){let r=document.documentElement.style;document.body.dataset.th=s.th;document.body.dataset.fn=s.fn;document.body.dataset.k=s.k||'s';r.setProperty('--fs',s.fs+'px');r.setProperty('--wm',s.wm|0);if(s.th=='custom'){r.setProperty('--pg',s.cp||'#1b1b1f');r.setProperty('--tx',s.ct||'#f2f2f2')}else{r.removeProperty('--pg');r.removeProperty('--tx')}}
 /* Library */
 function lib(){S=null;document.body.className='';th({th:'night',fn:'m',fs:16});
-$('#app').innerHTML=`<div class=top><b class=logo>SCRIPTORIUM</b><span class=sp></span><button id=ib class=on onclick=inst()>Install app</button><button onclick=undo()>Undo</button><button onclick=bk()>Backup</button><button onclick="$('#rs').click()">Restore</button></div>
+$('#app').innerHTML=`<div class=top><b class=logo>SCRIPTORIUM</b><span class=sp></span><button id=ib class=on onclick=inst()>Install app</button><button onclick=undo()>Undo</button><button onclick=bk()>Backup</button><button onclick="$('#rs').click()">Restore</button><button onclick="$('#fi').click()">Import Fountain</button></div>
 <div class=shelf>${D.stories.map(s=>`<div class=bk><div class=cv style="${cov(s)}" onclick="op('${s.id}')"><i>${esc(s.t)}</i></div><div class=bm><b>${esc(s.t)}</b><small>${esc(s.ge||(s.k=='p'?'Story':'Screenplay'))} · ${wc(s)} words</small><div><button onclick="edit('${s.id}')">Edit cover</button><button onclick="del('${s.id}')" aria-label="Delete">Delete</button></div></div></div>`).join('')}<div class="bk add" onclick="edit()" role=button tabindex=0>+<small>New story</small></div></div>`}
 function edit(id){let s=D.stories.find(x=>x.id==id)||{t:'',ge:'',g:0,goal:5000};tmp={id:id||'',g:s.g|0,img:s.img};
 $('#md').className='on';$('#md').innerHTML=`<div class=box><h3>${id?'Edit story':'New story'}</h3><div class=pv><div class=cv id=pvc style="${cov(tmp)}"></div><div style="display:flex;flex-direction:column;gap:8px;flex:1"><input id=e1 placeholder="Title" value="${esc(s.t)}"><input id=e2 placeholder="Genre" value="${esc(s.ge||'')}"></div></div>
@@ -157,7 +158,7 @@ function del(id){if(confirm('Delete this story? You can undo with the Undo butto
 function op(id,np){S=D.stories.find(x=>x.id==id);v='s';tb='s';if(!np)history.pushState({s:'ed',id},'');ed()}
 /* Editor shell */
 function ed(){th();$('#app').innerHTML=`<div class="top ed"><div class=r1><button onclick=back()>‹ Library</button><b class=tt>${esc(S.t)}</b><button class=sm onclick="document.body.classList.toggle('so')">Panels</button></div>
-<div class=r2><div class=seg><button id=vs onclick="vw('s')">Script</button><button id=vo onclick="vw('o')">Outline</button><button id=vg onclick="vw('g')">Grid</button><button id=vm onclick="vw('m')">Map</button></div><button id=ty onclick=cyc() title="Change element type"></button><button onclick="pn('th')">Look</button><button onclick="pn('ex')">Export</button><button onclick=foc()>Focus</button></div></div>
+<div class=r2><div class=seg><button id=vs onclick="vw('s')">Script</button><button id=vo onclick="vw('o')">Outline</button><button id=vg onclick="vw('g')">Grid</button><button id=vm onclick="vw('m')">Map</button></div><button id=ty onclick=cyc() title="Change element type"></button><button onclick="pn('th')">Look</button><button onclick="pn('ex')">Export</button><button id=trb onclick=tread()>▶ Table read</button><button onclick=foc()>Focus</button></div></div>
 <div class=main><aside id=sd></aside><section id=ct></section><div id=pop></div></div><div class=sb id=sb></div>`;vw(v)}
 function vw(x){v=x;$('#vs').className=x=='s'?'on':'';$('#vo').className=x=='o'?'on':'';$('#vg').className=x=='g'?'on':'';$('#vm').className=x=='m'?'on':'';document.body.classList.remove('so');if(x=='s'){$('#ct').innerHTML=`<div id=pg>${html()}</div>`;bind();sty()}else if(x=='o')ol();else if(x=='m')mp();else gr();side();stat()}
 const HB=['ac','dl','pa'];let NR=null,NK='';
@@ -300,4 +301,61 @@ if(st.s=='ed'){if(!S&&st.id&&D.stories.find(x=>x.id==st.id))op(st.id,1);return}
 arm()});
 if(history.state&&history.state.s)history.replaceState({s:'lib'},'');else{history.replaceState({r:1},'');history.pushState({s:'lib'},'')}
 ib();lib();
+
+/* Fountain import */
+function parseFountain(src){
+ src=src.replace(/\r\n?/g,'\n').replace(/\/\*[\s\S]*?\*\//g,'').replace(/\[\[[\s\S]*?\]\]/g,'');
+ let lines=src.split('\n'),title='',i=0;
+ while(i<lines.length&&/^[A-Za-z ]+:\s/.test(lines[i])){let m=lines[i].match(/^Title:\s*(.*)$/i);if(m)title=m[1].trim();i++}
+ let bl=[],prevBlank=true;
+ const clean=s=>s.replace(/(\*\*\*|\*\*|\*|_|~~)/g,'').trim();
+ for(;i<lines.length;i++){let raw=lines[i],x=raw.trim();
+  if(!x){prevBlank=true;continue}
+  if(/^#{1,6}\s/.test(x)||/^={3,}$/.test(x)||/^~/.test(x)){prevBlank=false;continue}
+  let next=(lines[i+1]||'').trim();
+  if(/^\.[^.]/.test(x)){bl.push({t:'sh',x:clean(x.slice(1)).toUpperCase()})}
+  else if(/^(INT|EXT|EST|I\/E)[. ]/i.test(x)&&prevBlank){bl.push({t:'sh',x:clean(x).toUpperCase()})}
+  else if(/^>/.test(x)&&!/<$/.test(x)){bl.push({t:'tr',x:clean(x.slice(1)).toUpperCase()})}
+  else if(/TO:$/.test(x)&&x===x.toUpperCase()&&prevBlank){bl.push({t:'tr',x:clean(x)})}
+  else if(/^@/.test(x)){bl.push({t:'ch',x:clean(x.slice(1)).toUpperCase()})}
+  else if(/^\(.*\)$/.test(x)&&bl.length&&['ch','dl','pa'].includes(bl[bl.length-1].t)){bl.push({t:'pa',x:clean(x)})}
+  else if(prevBlank&&next&&x===x.toUpperCase()&&/[A-Z]/.test(x)&&x.length<60&&!/^(INT|EXT|EST)[. ]/.test(x)){bl.push({t:'ch',x:clean(x)})}
+  else if(bl.length&&['ch','pa','dl'].includes(bl[bl.length-1].t)&&!prevBlank){bl.push({t:'dl',x:clean(x)})}
+  else{bl.push({t:'ac',x:clean(x)})}
+  prevBlank=false}
+ return{title,bl}}
+$('#fi').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();
+ r.onload=()=>{try{let p=parseFountain(String(r.result));
+  if(!p.bl.length)throw 0;
+  let s={id:'s'+Date.now(),k:'s',th:'night',fs:16,fn:'m',cp:'#1b1b1f',ct:'#f2f2f2',wm:0,
+   t:p.title||f.name.replace(/\.(fountain|txt)$/i,''),ge:'',g:0,goal:5000,bl:p.bl};
+  D.stories.push(s);save();op(s.id);toast('Imported '+p.bl.length+' blocks')}
+  catch(err){alert('Could not read that Fountain file.')}};
+ r.readAsText(f);e.target.value=''};
+/* Table read (text-to-speech) */
+let TR={on:false,i:0};
+function tread(){if(TR.on){tstop();return}
+ if(!('speechSynthesis' in window)){alert('Text-to-speech is not available in this browser.');return}
+ vw('s');TR={on:true,i:0};let b=$('#trb');if(b)b.textContent='■ Stop read';
+ speechSynthesis.getVoices();tnext()}
+function tstop(){TR.on=false;try{speechSynthesis.cancel()}catch(e){}
+ document.querySelectorAll('.b.tr-on').forEach(d=>d.classList.remove('tr-on'));
+ let b=$('#trb');if(b)b.textContent='▶ Table read'}
+function tnext(){if(!TR.on||!S)return;
+ while(TR.i<S.bl.length&&!S.bl[TR.i].x.trim())TR.i++;
+ if(TR.i>=S.bl.length){tstop();toast('Table read finished');return}
+ let i=TR.i++,blk=S.bl[i];
+ document.querySelectorAll('.b.tr-on').forEach(d=>d.classList.remove('tr-on'));
+ let d=document.querySelector('.b[data-i="'+i+'"]');
+ if(d){d.classList.add('tr-on');d.scrollIntoView({block:'center',behavior:'smooth'})}
+ let u=new SpeechSynthesisUtterance(blk.x.trim());
+ let vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+ if(blk.t=='ch'||blk.t=='dl'||blk.t=='pa'){
+  let name='';for(let j=i;j>=0;j--){if(S.bl[j].t=='ch'){name=S.bl[j].x;break}}
+  let h=0;for(let c of name)h=(h*31+c.charCodeAt(0))>>>0;
+  if(vs.length)u.voice=vs[h%vs.length];
+  u.pitch=.8+(h%5)*.12;u.rate=blk.t=='pa'?1.15:1}
+ else{u.rate=1.05;u.pitch=.9}
+ u.onend=()=>{if(TR.on)tnext()};u.onerror=()=>{if(TR.on)tnext()};
+ speechSynthesis.speak(u)}
 </script></body></html>
