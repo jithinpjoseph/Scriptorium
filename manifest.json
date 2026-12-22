@@ -1,7 +1,7 @@
 {
-  "name": "Scriptorium",
+  "name": "Scriptorium \u2014 Screenwriting Software",
   "short_name": "Scriptorium",
-  "description": "Offline screenplay writing studio",
+  "description": "Free online screenwriting software: screenplay and story editor with storyboard panels, character relationship map, Fountain and PDF export. Works offline, no sign-up.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -9,7 +9,22 @@
   "background_color": "#0a0e1a",
   "theme_color": "#0a0e1a",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
-  ]
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": [
+    "productivity",
+    "entertainment"
+  ],
+  "lang": "en"
 }
