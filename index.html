@@ -131,7 +131,7 @@ mark.n{font-weight:400}.sh{margin-top:1.17em!important;padding-top:0!important;b
 <noscript><main style="max-width:720px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.6"><h1>Scriptorium — Free Online Screenwriting Software</h1><p>Scriptorium is a free script writing app for screenwriters and storytellers. Write screenplays with proper formatting — scene headings, action, character, dialogue, parentheticals and transitions — or write prose stories and chapters.</p><h2>Features</h2><ul><li>Storyboard panels, outline and grid views</li><li>Character profiles and a visual relationship map</li><li>Export to Fountain, plain text, or PDF/print in screenplay paper format</li><li>Focus mode, themes, word goals and writing stats</li><li>Works offline as an installable PWA — no sign-up, your scripts stay on your device</li></ul><p>Please enable JavaScript to use the editor.</p></main></noscript><div id="md"></div><div id="fmt" onmousedown="event.preventDefault()"><button onclick="fc('bold')"><b>B</b></button><button onclick="fc('italic')"><i>I</i></button><button onclick="fc('underline')"><u>U</u></button><button onclick="fc('strikeThrough')"><s>S</s></button><button aria-label="Align left" onclick="al('left')"><svg width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 2h14M1 6h9 M1 10h14M1 13h9"/></svg></button><button aria-label="Align center" onclick="al('center')"><svg width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 2h14M3.5 6h9 M1 10h14M3.5 13h9"/></svg></button><button aria-label="Align right" onclick="al('right')"><svg width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 2h14M6 6h9 M1 10h14M6 13h9"/></svg></button><button onclick="$('#fmt').classList.toggle('co')">Color</button><button onclick="fc('removeFormat')">Clear</button><div class="cp"></div></div><button id="fx" onclick="foc()">Exit focus</button>
 <input type="file" id="im" accept="image/*" hidden><input type="file" id="rs" accept=".json" hidden><input type="file" id="fi" accept=".fountain,.txt,text/plain" hidden>
 <script>
-const VER='1.4.0';
+const VER='1.4.1';
 const $=s=>document.querySelector(s),LS='scriptorium.v1',esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let D={stories:[]};try{D=JSON.parse(localStorage[LS])||D}catch(e){}
 let S=null,v='s',tb='s',CUR=0,tmp={},NL=[],tm;
@@ -346,7 +346,9 @@ let TR={on:false,i:0};
 function tread(){if(TR.on){tstop();return}
  if(!('speechSynthesis' in window)){alert('Text-to-speech is not available in this browser.');return}
  vw('s');TR={on:true,i:0};let b=$('#trb');if(b)b.textContent='■ Stop read';
- speechSynthesis.getVoices();tnext()}
+ if(speechSynthesis.getVoices().length)tnext();
+ else{let done=false;const go=()=>{if(!done){done=true;tnext()}};
+  speechSynthesis.onvoiceschanged=go;setTimeout(go,1000)}}
 function tstop(){TR.on=false;try{speechSynthesis.cancel()}catch(e){}
  document.querySelectorAll('.b.tr-on').forEach(d=>d.classList.remove('tr-on'));
  let b=$('#trb');if(b)b.textContent='▶ Table read'}
@@ -361,7 +363,7 @@ function tnext(){if(!TR.on||!S)return;
  let ml=/[\u0D00-\u0D7F]/.test(blk.x);
  let all=speechSynthesis.getVoices();
  let vs=all.filter(v=>ml?/^ml/i.test(v.lang):/^en/i.test(v.lang));
- if(ml){u.lang='ml-IN';if(!vs.length&&!TR.mlWarn){TR.mlWarn=1;toast('No Malayalam voice on this device — install one in Settings > Text-to-speech')}}
+ if(ml){u.lang='ml-IN';if(!vs.length&&!TR.mlWarn){TR.mlWarn=1;alert('Malayalam voice is not installed on this phone.\n\nGo to Settings > Text-to-speech output > Install voice data > Malayalam, download it, then try Table read again.')}}
  if(blk.t=='ch'||blk.t=='dl'||blk.t=='pa'){
   let name='';for(let j=i;j>=0;j--){if(S.bl[j].t=='ch'){name=S.bl[j].x;break}}
   let h=0;for(let c of name)h=(h*31+c.charCodeAt(0))>>>0;
