@@ -349,13 +349,16 @@ function tnext(){if(!TR.on||!S)return;
  let d=document.querySelector('.b[data-i="'+i+'"]');
  if(d){d.classList.add('tr-on');d.scrollIntoView({block:'center',behavior:'smooth'})}
  let u=new SpeechSynthesisUtterance(blk.x.trim());
- let vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+ let ml=/[\u0D00-\u0D7F]/.test(blk.x);
+ let all=speechSynthesis.getVoices();
+ let vs=all.filter(v=>ml?/^ml/i.test(v.lang):/^en/i.test(v.lang));
+ if(ml){u.lang='ml-IN';if(!vs.length&&!TR.mlWarn){TR.mlWarn=1;toast('No Malayalam voice on this device — install one in Settings > Text-to-speech')}}
  if(blk.t=='ch'||blk.t=='dl'||blk.t=='pa'){
   let name='';for(let j=i;j>=0;j--){if(S.bl[j].t=='ch'){name=S.bl[j].x;break}}
   let h=0;for(let c of name)h=(h*31+c.charCodeAt(0))>>>0;
   if(vs.length)u.voice=vs[h%vs.length];
   u.pitch=.8+(h%5)*.12;u.rate=blk.t=='pa'?1.15:1}
- else{u.rate=1.05;u.pitch=.9}
+ else{if(ml&&vs.length)u.voice=vs[0];u.rate=1.05;u.pitch=.9}
  u.onend=()=>{if(TR.on)tnext()};u.onerror=()=>{if(TR.on)tnext()};
  speechSynthesis.speak(u)}
 </script></body></html>
